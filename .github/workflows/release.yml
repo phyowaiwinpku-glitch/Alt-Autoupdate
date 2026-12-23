@@ -21,9 +21,11 @@ jobs:
           tag="v1.0.14"
           asset="release-assets/v1.0.14/AlinTanExpress-CloudSync.exe"
           checksum="release-assets/v1.0.14/AlinTanExpress-CloudSync.exe.sha256"
+          compat_asset="release-assets/v1.0.14/voucher_app.exe"
 
           test -f "$asset"
           test -f "$checksum"
+          cp "$asset" "$compat_asset"
           (
             cd "$(dirname "$checksum")"
             sha256sum --check "$(basename "$checksum")"
@@ -32,7 +34,7 @@ jobs:
           release_id="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" \
             --json databaseId --jq .databaseId 2>/dev/null || true)"
           if [ -n "$release_id" ]; then
-            gh release upload "$tag" "$asset" "$checksum" \
+            gh release upload "$tag" "$asset" "$checksum" "$compat_asset" \
               --repo "$GITHUB_REPOSITORY" \
               --clobber
             gh api --method PATCH \
@@ -43,7 +45,7 @@ jobs:
               -F prerelease=false \
               -F make_latest=true
           else
-            gh release create "$tag" "$asset" "$checksum" \
+            gh release create "$tag" "$asset" "$checksum" "$compat_asset" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "$tag" \
