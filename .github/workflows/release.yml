@@ -1,0 +1,49 @@
+name: Publish Windows app release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release assets
+        uses: actions/checkout@v4
+
+      - name: Verify and publish v1.0.14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v1.0.14"
+          asset="release-assets/v1.0.14/AlinTanExpress-CloudSync.exe"
+          checksum="release-assets/v1.0.14/AlinTanExpress-CloudSync.exe.sha256"
+
+          test -f "$asset"
+          test -f "$checksum"
+          sha256sum --check "$checksum"
+
+          release_id="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" \
+            --json databaseId --jq .databaseId 2>/dev/null || true)"
+          if [ -n "$release_id" ]; then
+            gh release upload "$tag" "$asset" "$checksum" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+            gh api --method PATCH \
+              "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+              -f name="$tag" \
+              -f body="Windows app release $tag" \
+              -F draft=false \
+              -F prerelease=false \
+              -F make_latest=true
+          else
+            gh release create "$tag" "$asset" "$checksum" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$tag" \
+              --notes "Windows app release $tag" \
+              --latest
+          fi
