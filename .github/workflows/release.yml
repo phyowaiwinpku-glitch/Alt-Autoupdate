@@ -2,6 +2,12 @@ name: Publish Windows app release
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/release.yml
+      - release-assets/v1.0.14/**
 
 permissions:
   contents: write
