@@ -7,7 +7,8 @@ on:
       - main
     paths:
       - .github/workflows/release.yml
-      - release-assets/v1.0.24/**
+      - manifest.json
+      - release-assets/v1.0.25/**
 
 permissions:
   contents: write
@@ -19,15 +20,15 @@ jobs:
       - name: Check out release assets
         uses: actions/checkout@v4
 
-      - name: Verify and publish v1.0.24
+      - name: Verify and publish v1.0.25
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="v1.0.24"
-          asset="release-assets/v1.0.24/AlinTanExpress-CloudSync.exe"
-          checksum="release-assets/v1.0.24/AlinTanExpress-CloudSync.exe.sha256"
-          compat_asset="release-assets/v1.0.24/voucher_app.exe"
+          tag="v1.0.25"
+          asset="release-assets/v1.0.25/AlinTanExpress-CloudSync.exe"
+          checksum="release-assets/v1.0.25/AlinTanExpress-CloudSync.exe.sha256"
+          compat_asset="release-assets/v1.0.25/voucher_app.exe"
           test -f "$asset"
           test -f "$checksum"
           cp "$asset" "$compat_asset"
